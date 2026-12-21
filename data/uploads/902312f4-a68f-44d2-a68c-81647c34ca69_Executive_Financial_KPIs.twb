@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<workbook original-version="2024.1" source-build="2024.1.0" source-platform="win" version="18.1" xmlns:user="http://www.tableausoftware.com/xml/user">
+  <document-format-change-manifest />
+  <preferences />
+  <datasources>
+    <datasource caption="Finance Analytics" inline="true" name="Finance Analytics" version="18.1">
+      <connection class="textscan" filename="executive_financials.csv" />
+      <aliases enabled="yes" />
+      <column caption="Order ID" datatype="string" name="[Order ID]" role="dimension" type="nominal" />
+      <column caption="Order Date" datatype="date" name="[Order Date]" role="dimension" type="ordinal" />
+      <column caption="Department" datatype="string" name="[Department]" role="dimension" type="nominal" />
+      <column caption="Cost Center" datatype="string" name="[Cost Center]" role="dimension" type="nominal" />
+      <column caption="Fiscal Year" datatype="integer" name="[Fiscal Year]" role="dimension" type="ordinal" />
+      <column caption="Revenue" datatype="real" name="[Revenue]" role="measure" type="quantitative" />
+      <column caption="Operating Expense" datatype="real" name="[Operating Expense]" role="measure" type="quantitative" />
+      <column caption="Headcount" datatype="integer" name="[Headcount]" role="measure" type="quantitative" />
+      <column caption="Budget" datatype="real" name="[Budget]" role="measure" type="quantitative" />
+      <column caption="Total Revenue" datatype="real" name="[Calculation_1]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([Revenue])" />
+      </column>
+      <column caption="Total Operating Expense" datatype="real" name="[Calculation_2]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([Operating Expense])" />
+      </column>
+      <column caption="Operating Margin" datatype="real" name="[Calculation_3]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="(SUM([Revenue]) - SUM([Operating Expense])) / SUM([Revenue])" />
+      </column>
+      <column caption="Budget Variance" datatype="real" name="[Calculation_4]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([Revenue]) - SUM([Budget])" />
+      </column>
+      <column caption="Revenue Status" datatype="real" name="[Calculation_5]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="IF SUM([Revenue]) >= SUM([Budget]) THEN 'On Track' ELSE 'Below Target' END" />
+      </column>
+      <layout dim-ordering="alphabetic" measure-ordering="alphabetic" />
+    </datasource>
+  </datasources>
+  <worksheets>
+  <worksheet name="Revenue by Department">
+    <table>
+      <view>
+        <datasources>
+          <datasource name="Finance Analytics" />
+        </datasources>
+        <aggregation value="true" />
+      </view>
+      <panes>
+        <pane>
+          <mark class="Bar" />
+        </pane>
+      </panes>
+    </table>
+  </worksheet>
+  <worksheet name="Budget vs Actual">
+    <table>
+      <view>
+        <datasources>
+          <datasource name="Finance Analytics" />
+        </datasources>
+        <aggregation value="true" />
+      </view>
+      <panes>
+        <pane>
+          <mark class="Bar" />
+        </pane>
+      </panes>
+    </table>
+  </worksheet>
+  <worksheet name="Operating Margin Trend">
+    <table>
+      <view>
+        <datasources>
+          <datasource name="Finance Analytics" />
+        </datasources>
+        <aggregation value="true" />
+      </view>
+      <panes>
+        <pane>
+          <mark class="Bar" />
+        </pane>
+      </panes>
+    </table>
+  </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name="Executive Financial Performance">
+      <zones>
+        <zone name="Revenue by Department" type="worksheet" />
+      </zones>
+    </dashboard>
+  </dashboards>
+  <windows />
+  <thumbnails />
+</workbook>

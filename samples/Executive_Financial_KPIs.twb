@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook source-build='2023.2.0' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <preferences />
+  <datasources>
+    <datasource caption='Financials DW' inline='true' name='sqlserver.financials' version='18.1'>
+      <connection class='sqlserver' dbname='FinanceDB' server='finance-dw.database.windows.net'>
+        <relation name='GL_Transactions' table='[dbo].[GL_Transactions]' type='table' />
+        <relation name='Dim_Accounts' table='[dbo].[Dim_Accounts]' type='table' />
+        <relation name='Dim_CostCenter' table='[dbo].[Dim_CostCenter]' type='table' />
+      </connection>
+      <column caption='Transaction ID' datatype='string' name='[Tx_ID]' role='dimension' type='nominal' />
+      <column caption='Posting Date' datatype='date' name='[Posting_Date]' role='dimension' type='ordinal' />
+      <column caption='Account Code' datatype='string' name='[Account_Code]' role='dimension' type='nominal' />
+      <column caption='Account Name' datatype='string' name='[Account_Name]' role='dimension' type='nominal' />
+      <column caption='Account Category' datatype='string' name='[Account_Category]' role='dimension' type='nominal' />
+      <column caption='Cost Center' datatype='string' name='[Cost_Center]' role='dimension' type='nominal' />
+      <column caption='Amount' datatype='real' name='[Amount]' role='measure' type='quantitative' />
+      <column caption='Budget Amount' datatype='real' name='[Budget_Amount]' role='measure' type='quantitative' />
+      
+      <!-- Calculated fields -->
+      <column caption='Budget Variance' datatype='real' name='[Calc_Budget_Var]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='SUM([Amount]) - SUM([Budget_Amount])' />
+      </column>
+      <column caption='Budget Variance %' datatype='real' name='[Calc_Var_Pct]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='(SUM([Amount]) - SUM([Budget_Amount])) / SUM([Budget_Amount])' />
+      </column>
+      <column caption='Company Wide Revenue' datatype='real' name='[Calc_Global_Rev]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='{FIXED : SUM([Amount])}' />
+      </column>
+      <column caption='Cost Center Subtotal' datatype='real' name='[Calc_CC_Subtotal]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='{EXCLUDE [Account_Code] : SUM([Amount])}' />
+      </column>
+      <column caption='Variance Health' datatype='string' name='[Calc_Health]' role='dimension' type='nominal'>
+        <calculation class='tableau' formula='IF [Calc_Budget_Var] &gt; 0 THEN "Favorable" ELSE "Unfavorable" END' />
+      </column>
+    </datasource>
+  </datasources>
+
+  <worksheets>
+    <worksheet name='EBITDA &amp; Revenue Trends'>
+      <pane>
+        <mark class='line' />
+      </pane>
+      <rows>[Amount]</rows>
+      <cols>[Posting_Date]</cols>
+    </worksheet>
+    <worksheet name='Cost Center Variance Breakdown'>
+      <pane>
+        <mark class='bar' />
+      </pane>
+      <rows>[Cost_Center]</rows>
+      <cols>[Calc_Budget_Var]</cols>
+    </worksheet>
+  </worksheets>
+
+  <dashboards>
+    <dashboard name='CFO Financial Executive Scorecard'>
+      <zones>
+        <zone h='50' name='EBITDA &amp; Revenue Trends' w='100' x='0' y='0' />
+        <zone h='50' name='Cost Center Variance Breakdown' w='100' x='0' y='50' />
+      </zones>
+    </dashboard>
+  </dashboards>
+</workbook>

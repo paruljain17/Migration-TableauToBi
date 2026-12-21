@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook source-build='2023.2.0' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <preferences />
+  <datasources>
+    <datasource caption='Orders (Sample Superstore)' inline='true' name='federated.orders' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='SuperstoreDW' name='sqlserver.superstore'>
+            <connection class='sqlserver' dbname='SuperstoreDW' server='enterprise-sql.database.windows.net' />
+          </named-connection>
+        </named-connections>
+        <relation name='Orders' table='[dbo].[Orders]' type='table' />
+        <relation name='Returns' table='[dbo].[Returns]' type='table' />
+        <relation name='People' table='[dbo].[People]' type='table' />
+      </connection>
+      <column caption='Order ID' datatype='string' name='[Order_ID]' role='dimension' type='nominal' />
+      <column caption='Order Date' datatype='date' name='[Order_Date]' role='dimension' type='ordinal' />
+      <column caption='Ship Date' datatype='date' name='[Ship_Date]' role='dimension' type='ordinal' />
+      <column caption='Ship Mode' datatype='string' name='[Ship_Mode]' role='dimension' type='nominal' />
+      <column caption='Customer ID' datatype='string' name='[Customer_ID]' role='dimension' type='nominal' />
+      <column caption='Customer Name' datatype='string' name='[Customer_Name]' role='dimension' type='nominal' />
+      <column caption='Segment' datatype='string' name='[Segment]' role='dimension' type='nominal' />
+      <column caption='Country' datatype='string' name='[Country]' role='dimension' type='nominal' />
+      <column caption='City' datatype='string' name='[City]' role='dimension' type='nominal' />
+      <column caption='State' datatype='string' name='[State]' role='dimension' type='nominal' />
+      <column caption='Region' datatype='string' name='[Region]' role='dimension' type='nominal' />
+      <column caption='Product ID' datatype='string' name='[Product_ID]' role='dimension' type='nominal' />
+      <column caption='Category' datatype='string' name='[Category]' role='dimension' type='nominal' />
+      <column caption='Sub-Category' datatype='string' name='[Sub_Category]' role='dimension' type='nominal' />
+      <column caption='Sales' datatype='real' name='[Sales]' role='measure' type='quantitative' />
+      <column caption='Quantity' datatype='integer' name='[Quantity]' role='measure' type='quantitative' />
+      <column caption='Discount' datatype='real' name='[Discount]' role='measure' type='quantitative' />
+      <column caption='Profit' datatype='real' name='[Profit]' role='measure' type='quantitative' />
+      
+      <!-- Tableau Calculated Fields -->
+      <column caption='Profit Margin %' datatype='real' name='[Calculation_Margin]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='SUM([Profit]) / SUM([Sales])' />
+      </column>
+      <column caption='Regional Benchmark Sales' datatype='real' name='[Calculation_Fixed_Region]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='{FIXED [Region] : SUM([Sales])}' />
+      </column>
+      <column caption='Customer Avg Basket' datatype='real' name='[Calculation_Include_Cust]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='{INCLUDE [Customer_Name] : AVG([Sales])}' />
+      </column>
+      <column caption='Total Sales Across Categories' datatype='real' name='[Calculation_Exclude_Cat]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='{EXCLUDE [Category] : SUM([Sales])}' />
+      </column>
+      <column caption='Running Cumulative Sales' datatype='real' name='[Calculation_Running_Sales]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='RUNNING_SUM(SUM([Sales]))' />
+      </column>
+      <column caption='Profitability Status' datatype='string' name='[Calculation_Status]' role='dimension' type='nominal'>
+        <calculation class='tableau' formula='IF [Profit] &gt; 0 THEN "Profitable" ELSEIF [Profit] = 0 THEN "Break Even" ELSE "Loss" END' />
+      </column>
+      <column caption='Days to Ship' datatype='integer' name='[Calculation_Days_Ship]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='DATEDIFF("day", [Order_Date], [Ship_Date])' />
+      </column>
+      <column caption='Normalized Discount' datatype='real' name='[Calculation_Discount_Clean]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='ZN([Discount])' />
+      </column>
+    </datasource>
+    <datasource caption='Parameters' inline='true' name='Parameters' version='18.1'>
+      <column caption='Target Growth Rate' datatype='real' name='[Parameter_Growth]' role='parameter' value='0.15' />
+      <column caption='Top N Customers' datatype='integer' name='[Parameter_TopN]' role='parameter' value='10' />
+    </datasource>
+  </datasources>
+
+  <worksheets>
+    <worksheet name='Sales &amp; Margin by Category'>
+      <pane>
+        <mark class='bar' />
+        <encodings>
+          <color field='[Category]' />
+          <tooltip field='[Calculation_Margin]' />
+        </encodings>
+      </pane>
+      <rows>[Category]</rows>
+      <cols>[Sales]</cols>
+      <filter column='[Region]' />
+    </worksheet>
+    
+    <worksheet name='Monthly Sales Trend'>
+      <pane>
+        <mark class='line' />
+        <encodings>
+          <color field='[Segment]' />
+        </encodings>
+      </pane>
+      <rows>[Sales]</rows>
+      <cols>[Order_Date]</cols>
+    </worksheet>
+
+    <worksheet name='Customer Profitability Matrix'>
+      <pane>
+        <mark class='circle' />
+        <encodings>
+          <size field='[Sales]' />
+          <color field='[Profit]' />
+        </encodings>
+      </pane>
+      <rows>[Profit]</rows>
+      <cols>[Sales]</cols>
+      <filter column='[Segment]' />
+    </worksheet>
+
+    <worksheet name='Regional Performance Summary'>
+      <pane>
+        <mark class='text' />
+      </pane>
+      <rows>[Region]</rows>
+      <cols>[Sales]</cols>
+    </worksheet>
+  </worksheets>
+
+  <dashboards>
+    <dashboard name='Executive Sales &amp; Margin Overview'>
+      <style />
+      <zones>
+        <zone h='50' name='Sales &amp; Margin by Category' w='50' x='0' y='0' />
+        <zone h='50' name='Monthly Sales Trend' w='50' x='50' y='0' />
+        <zone h='50' name='Customer Profitability Matrix' w='50' x='0' y='50' />
+        <zone h='50' name='Regional Performance Summary' w='50' x='50' y='50' />
+      </zones>
+    </dashboard>
+  </dashboards>
+</workbook>

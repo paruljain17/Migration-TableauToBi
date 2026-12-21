@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BI Migration Intelligence Accelerator | Legacy BI to Power BI</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="/static/css/main.css?v=20261208">
+  <link rel="stylesheet" href="/static/css/components.css?v=20261208">
+
+  <!-- Lucide Icons & Chart.js -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <button id="btn-mobile-menu" class="btn btn-outline btn-sm mobile-menu-btn" aria-label="Toggle Menu">
+        <i data-lucide="menu" style="width: 16px; height: 16px;"></i>
+      </button>
+      <div class="brand-icon">
+        <i data-lucide="zap"></i>
+      </div>
+      <div class="brand-title-group">
+        <span class="brand-title">BI Migration Intelligence Accelerator</span>
+        <span class="brand-tagline">From Legacy BI to Power BI, effortlessly.</span>
+      </div>
+    </div>
+
+    <div class="nav-center">
+      <div class="project-selector-wrapper">
+        <i data-lucide="folder-kanban" style="width: 16px; height: 16px; color: var(--primary);"></i>
+        <select id="top-project-select" class="project-select">
+          <option value="">Loading Projects...</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <button id="btn-new-project" class="btn btn-outline btn-sm">
+        <i data-lucide="plus" style="width: 14px; height: 14px;"></i> New Project
+      </button>
+      <button id="btn-header-export-pbip" class="btn btn-primary btn-sm">
+        <i data-lucide="download-cloud" style="width: 14px; height: 14px;"></i> Export PBIP
+      </button>
+    </div>
+  </nav>
+
+  <!-- App Body Layout -->
+  <div class="app-container">
+    <!-- Optimized 9-Item Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-section-title">Overview</div>
+      <ul class="nav-menu">
+        <li class="nav-item active" data-module="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>1. Dashboard</span>
+        </li>
+        <li class="nav-item" data-module="migration_projects">
+          <i data-lucide="folder-kanban"></i>
+          <span>2. Migration Projects</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-section-title">Migration Workspace</div>
+      <ul class="nav-menu">
+        <li class="nav-item" data-module="source_analyzer">
+          <i data-lucide="upload-cloud"></i>
+          <span>3. Source Upload &amp; Analyzer</span>
+        </li>
+        <li class="nav-item" data-module="field_mapping">
+          <i data-lucide="git-merge"></i>
+          <span>4. Field Mapping</span>
+        </li>
+        <li class="nav-item" data-module="dax_studio">
+          <i data-lucide="cpu"></i>
+          <span>5. DAX Conversion Studio</span>
+        </li>
+        <li class="nav-item" data-module="semantic_pq">
+          <i data-lucide="network"></i>
+          <span>6. Semantic Model &amp; Power Query M</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-section-title">Quality &amp; Delivery</div>
+      <ul class="nav-menu">
+        <li class="nav-item" data-module="validation">
+          <i data-lucide="shield-check"></i>
+          <span>7. Validation Center</span>
+        </li>
+        <li class="nav-item" data-module="report_export">
+          <i data-lucide="package-check"></i>
+          <span>8. Migration Report &amp; Export</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-section-title">Settings</div>
+      <ul class="nav-menu">
+        <li class="nav-item" data-module="settings">
+          <i data-lucide="settings"></i>
+          <span>9. Settings</span>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Migration Workspace Viewport -->
+    <main class="main-workspace">
+
+      <!-- ========================================================
+           1. DASHBOARD
+      ======================================================== -->
+      <section id="view-dashboard" class="module-view active">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>Migration Executive Dashboard</h1>
+            <p>Real-time analytics computed directly from enterprise migration database records</p>
+          </div>
+          <div class="module-actions">
+            <button class="btn btn-outline btn-sm" onclick="App.switchModule('migration_projects')">
+              <i data-lucide="folder-kanban" style="width: 14px; height: 14px;"></i> View Projects
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="App.switchModule('source_analyzer')">
+              <i data-lucide="upload" style="width: 14px; height: 14px;"></i> Upload Workbook
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Grid (8 Live Database-Driven KPIs) -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Total Projects</span>
+              <div class="kpi-icon"><i data-lucide="folders" style="width: 18px; height: 18px;"></i></div>
+            </div>
+            <div id="kpi-total-projects" class="kpi-value">0</div>
+            <div style="font-size: 11.5px; color: var(--text-secondary);">Enterprise workspaces</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Completed Projects</span>
+              <div class="kpi-icon" style="color: var(--success);"><i data-lucide="check-circle" style="width: 18px; height: 18px;"></i></div>
+            </div>
+            <div id="kpi-completed-projects" class="kpi-value" style="color: var(--success);">0</div>
+            <div style="font-size: 11.5px; color: var(--text-secondary);">Validated &amp; PBIP exported</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">In Progress</span>
+              <div class="kpi-icon" style="color: var(--warning);"><i data-lucide="loader" style="width: 18px; height: 18px;"></i></div>
+            </div>
+            <div id="kpi-inprogress-projects" class="kpi-value" style="color: var(--warning);">0</div>
+            <div style="font-size: 11.5px; color: var(--text-secondary);">Active migrations</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Total Workbooks Analyzed</span>
+              <div class="kpi-icon"><i data-lucide="file-spreadsheet" style="width: 18px; height: 18px;"></i></div>
+            </div>
+            <div id="kpi-total-files" class="kpi-value">0</div>
+            <div style="font-size: 11.5px; color: var(--text-secondary);">TWB / TWBX source files</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Extracted Calculations</span>
+              <div class="kpi-icon"><i data-lucide="calculator" style="width: 18px; height: 18px;"></i></div>
+            </div>
+            <div id="kpi-extracted-calcs" class="kpi-value">0</div>
+            <div style="font-size: 11.5px; color: var(--text-secondary);"><span id="kpi-converted-calcs" style="font-weight: 700; color: var(--primary);">0</span> converted to DAX</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Conversion Rate</span>
+              <div class="kpi-icon" style="color: var(--secondary);"><i data-lucide="sparkles" style="width: 18px; height: 18px;"></i></div>
+            </div>
+            <div id="kpi-conversion-rate" class="kpi-value" style="color: var(--secondary);">0%</div>
+            <div style="font-size: 11.5px; color: var(--text-secondary);">Automated DAX coverage</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Manual Review Required</span>
+              <div class="kpi-icon" style="color: var(--danger);"><i data-lucide="eye" style="width: 18px; height: 18px;"></i></div>
+            </div>
+            <div id="kpi-manual-review" class="kpi-value" style="color: var(--danger);">0</div>
+            <div style="font-size: 11.5px; color: var(--text-secondary);">LOD / low-confidence / flagged calcs</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Pending Validations</span>
+              <div class="kpi-icon" style="color: var(--warning);"><i data-lucide="alert-triangle" style="width: 18px; height: 18px;"></i></div>
+            </div>
+            <div id="kpi-pending-validations" class="kpi-value" style="color: var(--warning);">0</div>
+            <div style="font-size: 11.5px; color: var(--text-secondary);">Unresolved quality flags</div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid-2col">
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="pie-chart" style="width: 16px; height: 16px; color: var(--primary);"></i> Calculation Complexity Breakdown</div>
+            </div>
+            <div style="height: 250px; position: relative;">
+              <canvas id="chart-calc-types"></canvas>
+              <div id="chart-calc-empty" class="chart-empty-state">
+                <i data-lucide="pie-chart" style="width: 32px; height: 32px; color: var(--primary); opacity: 0.4; margin-bottom: 8px;"></i>
+                <div style="font-weight: 600; color: var(--text-main);">No Calculation Data Available</div>
+                <div style="font-size: 12px; margin-top: 4px;">Upload a Tableau workbook to inspect formula complexity distribution.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="bar-chart-2" style="width: 16px; height: 16px; color: var(--primary);"></i> Visual Types Distribution</div>
+            </div>
+            <div style="height: 250px; position: relative;">
+              <canvas id="chart-visual-types"></canvas>
+              <div id="chart-visual-empty" class="chart-empty-state">
+                <i data-lucide="bar-chart-2" style="width: 32px; height: 32px; color: var(--primary); opacity: 0.4; margin-bottom: 8px;"></i>
+                <div style="font-weight: 600; color: var(--text-main);">No Worksheet Visuals Extracted</div>
+                <div style="font-size: 12px; margin-top: 4px;">Upload a workbook in Source Upload &amp; Analyzer to view visual mark counts.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="activity" style="width: 16px; height: 16px; color: var(--primary);"></i> Recent Migration Activity</div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Project</th>
+                  <th>Details</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-activity"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           2. MIGRATION PROJECTS (Portfolio + Project History)
+      ======================================================== -->
+      <section id="view-migration_projects" class="module-view">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>Migration Projects</h1>
+            <p>Manage enterprise migration workspaces and inspect project audit history</p>
+          </div>
+          <div class="module-actions">
+            <button id="btn-projects-create" class="btn btn-primary btn-sm">
+              <i data-lucide="plus" style="width: 14px; height: 14px;"></i> New Project
+            </button>
+          </div>
+        </div>
+
+        <div class="module-tabs">
+          <button class="tab-btn active" data-tab="projects-list" onclick="MigrationProjectsModule.switchTab('projects-list')">
+            <i data-lucide="folders" style="width: 15px; height: 15px;"></i> Projects Portfolio
+          </button>
+          <button class="tab-btn" data-tab="project-history" onclick="MigrationProjectsModule.switchTab('project-history')">
+            <i data-lucide="history" style="width: 15px; height: 15px;"></i> Project History &amp; Audit Trail
+          </button>
+        </div>
+
+        <div id="tab-projects-list" class="tab-pane active">
+          <div class="card">
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Project Name</th>
+                    <th>Platforms &amp; Mode</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Extracted Assets</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="projects-portfolio-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-project-history" class="tab-pane">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="history" style="width: 16px; height: 16px; color: var(--primary);"></i> Active Project Audit Trail</div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>User</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           3. SOURCE UPLOAD & ANALYZER (Merged Module with Tabs)
+      ======================================================== -->
+      <section id="view-source_analyzer" class="module-view">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>Source Upload &amp; Report Analyzer</h1>
+            <p>Ingest TWB/TWBX workbooks, validate files, and inspect extracted datasources, visuals, dependencies, and unsupported features</p>
+          </div>
+          <div class="module-actions">
+            <button class="btn btn-outline btn-sm" onclick="App.switchModule('field_mapping')">Next: Field Mapping ➜</button>
+          </div>
+        </div>
+
+        <div class="module-tabs">
+          <button class="tab-btn active" data-tab="upload-extract" onclick="SourceUploadModule.switchTab('upload-extract')">
+            <i data-lucide="upload-cloud" style="width: 15px; height: 15px;"></i> Source Upload &amp; Extraction
+          </button>
+          <button class="tab-btn" data-tab="report-analyzer" onclick="SourceUploadModule.switchTab('report-analyzer')">
+            <i data-lucide="file-search" style="width: 15px; height: 15px;"></i> Report Analyzer &amp; Dependency Inspector
+          </button>
+        </div>
+
+        <!-- Tab 1: Source Upload & Extraction -->
+        <div id="tab-upload-extract" class="tab-pane active">
+          <div class="card" style="text-align: center; padding: 36px 24px;">
+            <div id="upload-dropzone" style="border: 2px dashed var(--border-color); border-radius: var(--radius-md); padding: 44px 24px; background: var(--surface); cursor: pointer; transition: all 0.2s ease;">
+              <i data-lucide="cloud-upload" style="width: 48px; height: 48px; color: var(--primary); margin-bottom: 16px;"></i>
+              <h3 style="font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 8px;">Drag and Drop your Tableau Workbook here</h3>
+              <p style="color: var(--text-secondary); font-size: 13.5px; margin-bottom: 20px;">Validates &amp; extracts <strong>.TWB</strong> (Tableau XML) and <strong>.TWBX</strong> (Packaged Archive)</p>
+              <button type="button" class="btn btn-primary" onclick="document.getElementById('file-input').click()">Browse Files</button>
+              <input type="file" id="file-input" accept=".twb,.twbx" style="display: none;">
+            </div>
+
+            <div id="upload-status-indicator" style="display: none; margin-top: 20px;">
+              <span class="badge badge-purple" style="font-size: 13px; padding: 6px 14px;">
+                <i data-lucide="loader" style="width: 14px; height: 14px; animation: spin 1s linear infinite;"></i> Decompiling XML and extracting metadata...
+              </span>
+            </div>
+
+            <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+              <label for="upload-as-new-project" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-main); font-weight: 500; cursor: pointer;">
+                <input type="checkbox" id="upload-as-new-project" style="accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer;">
+                <span>Create a new dedicated project for this workbook (recommended when switching workbooks)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Pre-flight Extraction Summary Card -->
+          <div id="upload-summary-card" class="card" style="display: none;">
+            <div class="card-header">
+              <div class="card-title">
+                <i data-lucide="check-circle-2" style="width: 18px; height: 18px; color: var(--success);"></i>
+                Workbook Extraction Summary: <span id="summary-filename" style="color: var(--primary); font-weight: 700;"></span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="SourceUploadModule.switchTab('report-analyzer')">Inspect in Report Analyzer ➜</button>
+            </div>
+            <div class="kpi-grid" style="margin-bottom: 0;">
+              <div class="kpi-card">
+                <div class="kpi-label">Data Sources</div>
+                <div id="sum-datasources" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Tables</div>
+                <div id="sum-tables" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Columns</div>
+                <div id="sum-columns" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Calculated Fields</div>
+                <div id="sum-calculations" class="kpi-value" style="color: var(--secondary);">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Worksheets</div>
+                <div id="sum-worksheets" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Dashboards</div>
+                <div id="sum-dashboards" class="kpi-value">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Uploaded Files Validation Log -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="file-check-2" style="width: 16px; height: 16px; color: var(--primary);"></i> Uploaded Workbooks &amp; File Validation</div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Filename</th>
+                    <th>Format</th>
+                    <th>Size</th>
+                    <th>Validation</th>
+                    <th>Extracted Counts</th>
+                    <th>Uploaded At</th>
+                  </tr>
+                </thead>
+                <tbody id="uploaded-files-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Report Analyzer -->
+        <div id="tab-report-analyzer" class="tab-pane">
+          <div class="subtab-bar">
+            <button class="subtab-btn active" data-subtab="overview" onclick="ReportAnalyzerModule.switchSubTab('overview')">Data Sources &amp; Visuals</button>
+            <button class="subtab-btn" data-subtab="calcs" onclick="ReportAnalyzerModule.switchSubTab('calcs')">Calculated Fields</button>
+            <button class="subtab-btn" data-subtab="filters-params" onclick="ReportAnalyzerModule.switchSubTab('filters-params')">Filters &amp; Parameters</button>
+            <button class="subtab-btn" data-subtab="deps-rels" onclick="ReportAnalyzerModule.switchSubTab('deps-rels')">Relationships &amp; Dependencies</button>
+            <button class="subtab-btn" data-subtab="unsupported" onclick="ReportAnalyzerModule.switchSubTab('unsupported')">Unsupported Feature Detection</button>
+          </div>
+
+          <!-- Subpane 1: Data Sources, Dashboards & Worksheets -->
+          <div id="subpane-overview" class="analyzer-subpane" style="display: block;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="database" style="width: 16px; height: 16px; color: var(--primary);"></i> Extracted Data Sources &amp; Tables</div>
+              </div>
+              <div id="analyzer-datasource-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="layout" style="width: 16px; height: 16px; color: var(--primary);"></i> Extracted Dashboards</div>
+              </div>
+              <div id="analyzer-dashboards-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="view" style="width: 16px; height: 16px; color: var(--primary);"></i> Worksheets &amp; Mark Shelves Inspector</div>
+              </div>
+              <div id="analyzer-worksheets-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;"></div>
+            </div>
+          </div>
+
+          <!-- Subpane 2: Calculated Fields -->
+          <div id="subpane-calcs" class="analyzer-subpane" style="display: none;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="calculator" style="width: 16px; height: 16px; color: var(--primary);"></i> Extracted Calculated Fields</div>
+                <button class="btn btn-primary btn-sm" onclick="App.switchModule('dax_studio')">Open in DAX Studio ➜</button>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Calculation Name</th>
+                      <th>Classification</th>
+                      <th>Source Tableau Formula</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analyzer-calcs-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subpane 3: Filters & Parameters -->
+          <div id="subpane-filters-params" class="analyzer-subpane" style="display: none;">
+            <div class="grid-2col">
+              <div class="card" style="margin-bottom: 0;">
+                <div class="card-header">
+                  <div class="card-title"><i data-lucide="filter" style="width: 16px; height: 16px; color: var(--primary);"></i> Extracted Filters</div>
+                </div>
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Worksheet</th>
+                        <th>Filter Column</th>
+                        <th>Scope</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analyzer-filters-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom: 0;">
+                <div class="card-header">
+                  <div class="card-title"><i data-lucide="sliders" style="width: 16px; height: 16px; color: var(--primary);"></i> Workbook Parameters</div>
+                </div>
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Parameter Name</th>
+                        <th>Data Type</th>
+                        <th>Current Value</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analyzer-params-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subpane 4: Relationships & Dependencies -->
+          <div id="subpane-deps-rels" class="analyzer-subpane" style="display: none;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="git-branch" style="width: 16px; height: 16px; color: var(--primary);"></i> Source &amp; Semantic Relationships</div>
+                <button class="btn btn-outline btn-sm" onclick="App.switchModule('semantic_pq')">Configure in Semantic Model ➜</button>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>From Table &amp; Column</th>
+                      <th style="width: 40px;"></th>
+                      <th>To Table &amp; Column</th>
+                      <th>Cardinality</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analyzer-rels-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="share-2" style="width: 16px; height: 16px; color: var(--primary);"></i> Dependency Analysis Graph (Fields ➜ Calcs ➜ Visuals ➜ Dashboards)</div>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Source Asset</th>
+                      <th>Dependency Type</th>
+                      <th>Dependent Target</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analyzer-deps-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subpane 5: Unsupported Feature Detection -->
+          <div id="subpane-unsupported" class="analyzer-subpane" style="display: none;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="alert-octagon" style="width: 16px; height: 16px; color: var(--warning);"></i> Unsupported &amp; Partial Parity Feature Detection</div>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Entity</th>
+                      <th>Category</th>
+                      <th>Severity</th>
+                      <th>Tableau Feature</th>
+                      <th>Power BI Adaptation Guidance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analyzer-unsupported-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           4. FIELD MAPPING
+      ======================================================== -->
+      <section id="view-field_mapping" class="module-view">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>Intelligent Field Mapping</h1>
+            <p>Semantic matching, data type compatibility, confidence explanations, manual correction, and approval workflow</p>
+          </div>
+          <div class="module-actions">
+            <span id="mapping-approval-summary" class="badge badge-purple" style="align-self: center;">0 / 0 Fields Approved</span>
+            <button id="btn-auto-map" class="btn btn-outline btn-sm">
+              <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> Auto-Map All
+            </button>
+            <button id="btn-approve-all-mappings" class="btn btn-primary btn-sm">
+              <i data-lucide="check-check" style="width: 14px; height: 14px;"></i> Approve All Mappings
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+            <input type="text" id="mapping-search" class="form-input" placeholder="Search tables or columns..." style="max-width: 320px;">
+            <span style="font-size: 13px; color: var(--text-secondary);">Edit target name/type and click <strong>Save</strong>, or click <strong>Approve</strong> to sign off.</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Source Table</th>
+                  <th>Source Column &amp; Type</th>
+                  <th>Target Column Name</th>
+                  <th>Target Type &amp; Compatibility</th>
+                  <th>Confidence &amp; Explanation</th>
+                  <th>Approval</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="mapping-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           5. DAX CONVERSION STUDIO
+      ======================================================== -->
+      <section id="view-dax_studio" class="module-view">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>DAX Conversion Studio</h1>
+            <p>Rule-based &amp; Azure OpenAI translation, complexity classification, semantic warnings, manual editing, and approval workflow</p>
+          </div>
+          <div class="module-actions">
+            <button id="btn-dax-approve-all" class="btn btn-outline btn-sm">
+              <i data-lucide="check-check" style="width: 14px; height: 14px;"></i> Approve All
+            </button>
+            <button id="btn-dax-batch-convert" class="btn btn-primary btn-sm">
+              <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Batch Convert All
+            </button>
+          </div>
+        </div>
+
+        <div class="dax-studio-grid">
+          <!-- Left: Calculations List -->
+          <div class="card" style="padding: 16px 0; max-height: 680px; display: flex; flex-direction: column;">
+            <div style="padding: 0 16px 12px 16px; border-bottom: 1px solid var(--border-color);">
+              <label class="form-label">Filter Calculations:</label>
+              <select id="dax-calc-filter" class="form-select" style="padding: 6px 10px; font-size: 12.5px;">
+                <option value="all">All Calculations</option>
+                <option value="Needs Review">Requiring Manual Review</option>
+                <option value="LOD">Level of Detail (LOD)</option>
+                <option value="Table Calculation">Table Calculations</option>
+                <option value="Conditional">Conditional / IF</option>
+                <option value="Basic">Basic &amp; Aggregates</option>
+              </select>
+            </div>
+            <div id="dax-calc-list" style="flex: 1; overflow-y: auto;"></div>
+          </div>
+
+          <!-- Right: Dual Pane Code Studio -->
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="card" style="padding: 16px 20px; margin-bottom: 0;">
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <h3 id="dax-current-name" style="font-size: 17px; font-weight: 700; color: var(--primary);">Select a calculation</h3>
+                    <span id="dax-current-approval" class="badge badge-neutral">Pending</span>
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                    Type: <span id="dax-current-type" class="badge badge-purple" style="font-size: 11px;">-</span> • 
+                    Complexity: <span id="dax-current-complexity" class="badge badge-neutral" style="font-size: 11px;">-</span> • 
+                    Method: <span id="dax-current-method" style="font-weight: 600;">-</span> • 
+                    Confidence: <span id="dax-current-confidence" style="color: var(--success); font-weight: 700;">-</span>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button id="btn-dax-ai-translate" class="btn btn-secondary btn-sm">
+                    <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> AI Translate (Azure OpenAI)
+                  </button>
+                  <button id="btn-dax-rule-convert" class="btn btn-outline btn-sm">
+                    <i data-lucide="cpu" style="width: 14px; height: 14px;"></i> Rule Engine
+                  </button>
+                  <button id="btn-dax-save" class="btn btn-outline btn-sm">
+                    <i data-lucide="save" style="width: 14px; height: 14px;"></i> Save Edit
+                  </button>
+                  <button id="btn-dax-approve" class="btn btn-primary btn-sm">
+                    <i data-lucide="check" style="width: 14px; height: 14px;"></i> Approve
+                  </button>
+                  <button id="btn-dax-flag-review" class="btn btn-outline btn-sm" style="color: var(--warning);">
+                    <i data-lucide="flag" style="width: 14px; height: 14px;"></i> Manual Review
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-container" style="min-height: 340px;">
+              <!-- Source Pane -->
+              <div class="studio-pane">
+                <div class="pane-header">
+                  <span class="pane-title">Original Tableau Expression</span>
+                  <span class="badge badge-neutral">Source</span>
+                </div>
+                <textarea id="dax-source-formula" class="code-editor-area" readonly></textarea>
+              </div>
+
+              <!-- Target Pane -->
+              <div class="studio-pane">
+                <div class="pane-header">
+                  <span class="pane-title">Generated Power BI DAX</span>
+                  <span class="badge badge-purple">Target (Editable)</span>
+                </div>
+                <textarea id="dax-target-code" class="code-editor-area"></textarea>
+              </div>
+            </div>
+
+            <!-- Semantic Warnings Panel -->
+            <div class="card" style="padding: 14px 18px; margin-bottom: 0;">
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">
+                <i data-lucide="shield-alert" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i> Semantic &amp; Syntax Diagnostics:
+              </div>
+              <div id="dax-warnings-list"></div>
+            </div>
+
+            <!-- Notes Panel -->
+            <div class="card" style="padding: 14px 18px; margin-bottom: 0; background: #FAF5FA;">
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">
+                <i data-lucide="info" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i> Translation Architecture &amp; Notes:
+              </div>
+              <div id="dax-notes-text" style="font-size: 12.5px; color: var(--text-main);"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           6. SEMANTIC MODEL & POWER QUERY M (Merged Module with Tabs)
+      ======================================================== -->
+      <section id="view-semantic_pq" class="module-view">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>Semantic Model &amp; Power Query M</h1>
+            <p>Star schema topology, Fact/Dimension recommendations, cardinality relationships, model approval, and Power Query M scripts</p>
+          </div>
+          <div class="module-actions">
+            <span id="model-approval-badge" class="badge badge-warning" style="align-self: center;">Pending Model Approval</span>
+            <button id="btn-approve-model" class="btn btn-primary btn-sm">
+              <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i> Approve Semantic Model
+            </button>
+          </div>
+        </div>
+
+        <div class="module-tabs">
+          <button class="tab-btn active" data-tab="semantic-model" onclick="SemanticModelModule.switchTab('semantic-model')">
+            <i data-lucide="network" style="width: 15px; height: 15px;"></i> Semantic Model &amp; Star Schema
+          </button>
+          <button class="tab-btn" data-tab="power-query" onclick="SemanticModelModule.switchTab('power-query')">
+            <i data-lucide="code-2" style="width: 15px; height: 15px;"></i> Power Query M Studio
+          </button>
+        </div>
+
+        <!-- Tab 1: Semantic Model -->
+        <div id="tab-semantic-model" class="tab-pane active">
+          <div class="card" style="margin-bottom: 24px; padding: 0;">
+            <div class="card-header" style="padding: 16px 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 0; flex-wrap: wrap; gap: 10px;">
+              <div class="card-title"><i data-lucide="network" style="width: 16px; height: 16px; color: var(--primary);"></i> Star Schema Visualization &amp; Fact/Dimension Recommendations</div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <button id="btn-infer-relationships" class="btn btn-outline btn-sm">
+                  <i data-lucide="wand-2" style="width: 14px; height: 14px;"></i> Auto-Infer Relationships
+                </button>
+                <button id="btn-new-relationship" class="btn btn-primary btn-sm">
+                  <i data-lucide="link" style="width: 14px; height: 14px;"></i> Add Relationship
+                </button>
+              </div>
+            </div>
+            <div id="erd-canvas" style="min-height: 280px; background: #FAF7FA;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="git-branch" style="width: 16px; height: 16px; color: var(--primary);"></i> Active Semantic Relationships &amp; Cardinality</div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>From (Many Side)</th>
+                    <th style="width: 40px;"></th>
+                    <th>To (One Side)</th>
+                    <th>Cardinality</th>
+                    <th>Cross Filter</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="relationships-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Power Query M Studio -->
+        <div id="tab-power-query" class="tab-pane">
+          <div class="card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+              <div id="pq-table-tabs" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="btn-pq-regenerate" class="btn btn-outline btn-sm">
+                  <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Regenerate from Mappings
+                </button>
+                <button id="btn-pq-copy" class="btn btn-outline btn-sm">
+                  <i data-lucide="copy" style="width: 14px; height: 14px;"></i> Copy Code
+                </button>
+                <button id="btn-pq-download" class="btn btn-outline btn-sm">
+                  <i data-lucide="download" style="width: 14px; height: 14px;"></i> Download .m
+                </button>
+                <button id="btn-pq-save" class="btn btn-primary btn-sm">Save M Changes</button>
+              </div>
+            </div>
+
+            <div style="background: #FAF5FA; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 8px 14px; margin-bottom: 12px; font-size: 12.5px; font-weight: 600; color: var(--primary);">
+              Active Table M Query: <span id="pq-current-table">-</span>
+            </div>
+
+            <textarea id="pq-editor-area" class="code-editor-area" style="min-height: 400px; width: 100%; border: 1px solid var(--border-color); border-radius: var(--radius-sm);"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           7. VALIDATION CENTER
+      ======================================================== -->
+      <section id="view-validation" class="module-view">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>Migration Validation Center</h1>
+            <p>Syntax validation, semantic validation, source-to-target result comparison, difference detection, and error reporting</p>
+          </div>
+          <div class="module-actions">
+            <span id="val-overall-status" class="badge badge-warning" style="align-self: center;">Pending</span>
+            <button id="btn-run-validations" class="btn btn-primary btn-sm">
+              <i data-lucide="play" style="width: 14px; height: 14px;"></i> Run Comprehensive Validation
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Syntax &amp; Comparison Errors</div>
+            <div id="val-count-errors" class="kpi-value" style="color: var(--danger);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Semantic &amp; Visual Warnings</div>
+            <div id="val-count-warnings" class="kpi-value" style="color: var(--warning);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Info Advisories</div>
+            <div id="val-count-info" class="kpi-value" style="color: var(--primary);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Flagged Issues</div>
+            <div id="val-count-total" class="kpi-value">0</div>
+          </div>
+        </div>
+
+        <!-- Source vs Target Result Comparison -->
+        <div class="card">
+          <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+            <div class="card-title"><i data-lucide="git-compare" style="width: 16px; height: 16px; color: var(--primary);"></i> Source vs. Target Result Comparison &amp; Difference Detection</div>
+            <span id="val-comparison-summary" class="badge badge-purple">0 Match</span>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Calculation</th>
+                  <th>Source Result (Tableau)</th>
+                  <th>Target Result (DAX)</th>
+                  <th>Difference</th>
+                  <th>Status</th>
+                  <th>Verification Details</th>
+                </tr>
+              </thead>
+              <tbody id="validation-comparison-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Detailed Error & Warning Reporting -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="shield-alert" style="width: 16px; height: 16px; color: var(--primary);"></i> Detailed Validation Error &amp; Warning Report</div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Category</th>
+                  <th>Target Entity</th>
+                  <th>Issue Description</th>
+                  <th>Recommended Remediation</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="validation-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           8. MIGRATION REPORT & EXPORT (Merged Assessment + PBIP Generator)
+      ======================================================== -->
+      <section id="view-report_export" class="module-view">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>Migration Report &amp; Export</h1>
+            <p>Readiness assessment, complexity &amp; coverage metrics, generated DAX/M/TMDL inspection, valid PBIP generation, and PDF/Excel reports</p>
+          </div>
+          <div class="module-actions" style="flex-wrap: wrap;">
+            <button id="btn-export-excel" class="btn btn-outline btn-sm">
+              <i data-lucide="file-spreadsheet" style="width: 14px; height: 14px;"></i> Export Excel (.xlsx)
+            </button>
+            <button id="btn-export-pdf" class="btn btn-outline btn-sm">
+              <i data-lucide="file-text" style="width: 14px; height: 14px;"></i> Export PDF (.pdf)
+            </button>
+            <button id="btn-export-dossier" class="btn btn-outline btn-sm">
+              <i data-lucide="external-link" style="width: 14px; height: 14px;"></i> HTML Dossier
+            </button>
+            <button id="btn-download-pbip" class="btn btn-primary btn-sm">
+              <i data-lucide="download" style="width: 14px; height: 14px;"></i> Download PBIP (.zip)
+            </button>
+          </div>
+        </div>
+
+        <div class="module-tabs">
+          <button class="tab-btn active" data-tab="readiness-report" onclick="MigrationAssessmentModule.switchTab('readiness-report')">
+            <i data-lucide="gauge" style="width: 15px; height: 15px;"></i> Readiness &amp; Coverage Assessment
+          </button>
+          <button class="tab-btn" data-tab="generated-code" onclick="MigrationAssessmentModule.switchTab('generated-code')">
+            <i data-lucide="code" style="width: 15px; height: 15px;"></i> Generated DAX, M &amp; TMDL
+          </button>
+          <button class="tab-btn" data-tab="pbip-export" onclick="MigrationAssessmentModule.switchTab('pbip-export')">
+            <i data-lucide="package-check" style="width: 15px; height: 15px;"></i> PBIP Package &amp; Downloads
+          </button>
+        </div>
+
+        <!-- Tab 1: Readiness & Coverage Report -->
+        <div id="tab-readiness-report" class="tab-pane active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Readiness / Feasibility Score</div>
+              <div id="assess-feasibility-score" class="kpi-value">0%</div>
+              <div style="font-size: 11.5px; color: var(--text-secondary);">Direct migration readiness</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Migration Complexity</div>
+              <div id="assess-complexity-tier" class="kpi-value" style="font-size: 24px;">-</div>
+              <div id="assess-calc-summary" style="font-size: 11px; color: var(--text-secondary);">-</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Conversion Coverage</div>
+              <div id="assess-conversion-coverage" class="kpi-value" style="color: var(--secondary);">0%</div>
+              <div id="assess-conversion-sub" style="font-size: 11px; color: var(--text-secondary);">-</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Validation Coverage</div>
+              <div id="assess-validation-coverage" class="kpi-value" style="color: var(--success);">0%</div>
+              <div id="assess-validation-sub" style="font-size: 11px; color: var(--text-secondary);">-</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Labor Hours Saved</div>
+              <div id="assess-hours-saved" class="kpi-value" style="color: var(--success);">0 hrs</div>
+              <div style="font-size: 11.5px; color: var(--text-secondary);"><span id="assess-reduction-pct">0%</span> effort reduction</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="clock" style="width: 16px; height: 16px; color: var(--primary);"></i> Labor Impact Comparison</div>
+            </div>
+            <div class="grid-2col" style="margin-bottom: 0;">
+              <div style="background: #FDF4F4; border: 1px solid #F5D3D3; border-radius: var(--radius-sm); padding: 18px; text-align: center;">
+                <div style="font-size: 13px; font-weight: 600; color: #9A2C2C; margin-bottom: 6px;">MANUAL MIGRATION BASELINE</div>
+                <div id="assess-manual-hours" style="font-size: 30px; font-weight: 800; color: #9A2C2C;">0 hrs</div>
+                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Manual workbook reverse engineering &amp; measure rewriting</div>
+              </div>
+              <div style="background: var(--success-bg); border: 1px solid #B6EBDD; border-radius: var(--radius-sm); padding: 18px; text-align: center;">
+                <div style="font-size: 13px; font-weight: 600; color: var(--success); margin-bottom: 6px;">ACCELERATED MIGRATION</div>
+                <div id="assess-accelerated-hours" style="font-size: 30px; font-weight: 800; color: var(--success);">0 hrs</div>
+                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Automated AST deconstruction &amp; TMDL emission</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="alert-triangle" style="width: 16px; height: 16px; color: var(--warning);"></i> Unsupported Feature Summary</div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Entity</th>
+                    <th>Category</th>
+                    <th>Severity</th>
+                    <th>Tableau Feature</th>
+                    <th>Recommended Power BI Action</th>
+                  </tr>
+                </thead>
+                <tbody id="assess-unsupported-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="check-square" style="width: 16px; height: 16px; color: var(--primary);"></i> Feature &amp; Visual Parity Evaluation Matrix</div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tableau Source Capability</th>
+                    <th>Source Status</th>
+                    <th>Recommended Power BI Target</th>
+                    <th>Fidelity Rating</th>
+                  </tr>
+                </thead>
+                <tbody id="parity-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Generated DAX, M & TMDL -->
+        <div id="tab-generated-code" class="tab-pane">
+          <div class="card">
+            <div class="subtab-bar">
+              <button class="subtab-btn active" data-codetab="dax" onclick="MigrationAssessmentModule.switchCodeTab('dax')">Generated DAX Measures</button>
+              <button class="subtab-btn" data-codetab="m" onclick="MigrationAssessmentModule.switchCodeTab('m')">Power Query M Scripts</button>
+              <button class="subtab-btn" data-codetab="tmdl" onclick="MigrationAssessmentModule.switchCodeTab('tmdl')">TMDL Semantic Model</button>
+            </div>
+
+            <div id="code-pane-dax" class="code-preview-pane" style="display: block;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <strong style="color: var(--primary); font-size: 13.5px;">All Converted DAX Measures</strong>
+                <button class="btn btn-outline btn-sm" onclick="MigrationAssessmentModule.copyCode('export-preview-dax')">Copy DAX</button>
+              </div>
+              <textarea id="export-preview-dax" class="code-editor-area" style="width: 100%; min-height: 420px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);" readonly></textarea>
+            </div>
+
+            <div id="code-pane-m" class="code-preview-pane" style="display: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <strong style="color: var(--primary); font-size: 13.5px;">Synthesized Power Query M Scripts</strong>
+                <button class="btn btn-outline btn-sm" onclick="MigrationAssessmentModule.copyCode('export-preview-m')">Copy M Code</button>
+              </div>
+              <textarea id="export-preview-m" class="code-editor-area" style="width: 100%; min-height: 420px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);" readonly></textarea>
+            </div>
+
+            <div id="code-pane-tmdl" class="code-preview-pane" style="display: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <strong style="color: var(--primary); font-size: 13.5px;">Tabular Model Definition Language (TMDL)</strong>
+                <button class="btn btn-outline btn-sm" onclick="MigrationAssessmentModule.copyCode('export-preview-tmdl')">Copy TMDL</button>
+              </div>
+              <textarea id="export-preview-tmdl" class="code-editor-area" style="width: 100%; min-height: 420px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);" readonly></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: PBIP Package & Downloads -->
+        <div id="tab-pbip-export" class="tab-pane">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Target Tables</div>
+              <div id="gen-summary-tables" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">DAX Measures</div>
+              <div id="gen-summary-measures" class="kpi-value" style="color: var(--secondary);">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Relationships</div>
+              <div id="gen-summary-relationships" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Visual Report Pages</div>
+              <div id="gen-summary-pages" class="kpi-value" style="color: var(--primary);">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="folder-tree" style="width: 16px; height: 16px; color: var(--primary);"></i> Generated PBIP Artifact Manifest</div>
+              <button class="btn btn-primary btn-sm" onclick="PBIPGeneratorModule.handleDownload()">
+                <i data-lucide="download" style="width: 14px; height: 14px;"></i> Download PBIP (.zip)
+              </button>
+            </div>
+            <div id="pbip-file-tree" style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--surface);"></div>
+          </div>
+
+          <div class="card" style="background: #FAF5FA;">
+            <div style="font-weight: 700; color: var(--primary); font-size: 14.5px; margin-bottom: 8px;">
+              <i data-lucide="book-open" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle;"></i> How to Open in Microsoft Power BI Desktop:
+            </div>
+            <ol style="margin-left: 20px; font-size: 13px; color: var(--text-main); line-height: 1.8;">
+              <li>Click <strong>Download PBIP (.zip)</strong> (or <strong>Export PBIP</strong> in the top bar).</li>
+              <li><strong>Important: Right-click the downloaded <code>.zip</code> file and click "Extract All..."</strong> into a folder first. Do <em>not</em> double-click the <code>.pbip</code> file directly from inside the Windows ZIP preview, as Power BI Desktop requires the extracted sibling <code>.Report</code> and <code>.SemanticModel</code> folders on disk.</li>
+              <li>Open the extracted folder and double-click <strong><code>&lt;ProjectName&gt;.pbip</code></strong> to launch the report, TMDL semantic model, and converted DAX measures directly in Power BI Desktop!</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           9. SETTINGS
+      ======================================================== -->
+      <section id="view-settings" class="module-view">
+        <div class="module-header">
+          <div class="module-title-group">
+            <h1>System Settings &amp; AI Configuration</h1>
+            <p>Azure OpenAI connection, Power BI tenant credentials, and deterministic compiler options</p>
+          </div>
+        </div>
+
+        <div class="card" style="max-width: 720px;">
+          <form id="form-settings">
+            <div class="form-group">
+              <label class="form-label">AI Conversion Engine Provider:</label>
+              <select id="settings-provider" class="form-select">
+                <option value="offline">Offline High-Precision Deterministic Engine (Zero API Required)</option>
+                <option value="azure_openai">Azure OpenAI Service (Enterprise)</option>
+                <option value="openai">Direct OpenAI API</option>
+              </select>
+            </div>
+
+            <!-- Azure OpenAI Fields -->
+            <div id="group-azure-openai" style="display: none; background: #FAF5FA; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 18px;">
+              <div class="form-group">
+                <label class="form-label">Azure OpenAI Endpoint URL:</label>
+                <input type="text" id="settings-azure-endpoint" class="form-input" placeholder="https://your-resource.openai.azure.com/">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Azure OpenAI API Key:</label>
+                <input type="password" id="settings-azure-key" class="form-input" placeholder="••••••••••••••••">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Deployment Model Name:</label>
+                <input type="text" id="settings-azure-deployment" class="form-input" value="gpt-4o">
+              </div>
+            </div>
+
+            <!-- OpenAI Fields -->
+            <div id="group-openai" style="display: none; background: #FAF5FA; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 18px;">
+              <div class="form-group">
+                <label class="form-label">OpenAI API Key:</label>
+                <input type="password" id="settings-openai-key" class="form-input" placeholder="sk-••••••••••••••••">
+              </div>
+              <div class="form-group">
+                <label class="form-label">OpenAI Model:</label>
+                <input type="text" id="settings-openai-model" class="form-input" value="gpt-4o">
+              </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 18px; margin-top: 18px;">
+              <h3 style="font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">Power BI Service Configuration (Optional)</h3>
+              <div class="form-group">
+                <label class="form-label">Azure Active Directory Tenant ID:</label>
+                <input type="text" id="settings-pbi-tenant" class="form-input" placeholder="00000000-0000-0000-0000-000000000000">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Application (Client) ID:</label>
+                <input type="text" id="settings-pbi-client" class="form-input" placeholder="00000000-0000-0000-0000-000000000000">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Target Power BI Workspace GUID:</label>
+                <input type="text" id="settings-pbi-workspace" class="form-input" placeholder="00000000-0000-0000-0000-000000000000">
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+              <button type="button" id="btn-test-ai" class="btn btn-outline">Test Connection</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================
+       MODAL: NEW MIGRATION PROJECT
+  ======================================================== -->
+  <div id="modal-new-project" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Create Migration Project</h3>
+        <button id="btn-close-new-project" class="btn btn-outline btn-sm" style="border: none; font-size: 18px;">✕</button>
+      </div>
+      <form id="form-new-project">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Project Name *</label>
+            <input type="text" id="new-project-name" class="form-input" placeholder="e.g., Enterprise Sales &amp; Finance BI Migration" required>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">Source Platform</label>
+              <select id="new-project-source" class="form-select">
+                <option value="Tableau" selected>Tableau (TWB / TWBX)</option>
+                <option value="Qlik Sense">Qlik Sense (Future Scope)</option>
+                <option value="Excel">Microsoft Excel (Future Scope)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target Platform</label>
+              <select id="new-project-target" class="form-select">
+                <option value="Power BI" selected>Microsoft Power BI (PBIP / TMDL)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">Power BI Storage Mode</label>
+              <select id="new-project-mode" class="form-select">
+                <option value="Import" selected>Import Mode (Recommended)</option>
+                <option value="DirectQuery">DirectQuery</option>
+                <option value="Composite">Composite Model</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Project Owner</label>
+              <input type="text" id="new-project-owner" class="form-input" value="BI Architect">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description / Business Objective</label>
+            <textarea id="new-project-desc" class="form-textarea" rows="3" placeholder="Brief context on source reporting suite, business unit, and target Power BI tenant..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: NEW RELATIONSHIP
+  ======================================================== -->
+  <div id="modal-new-relationship" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Establish Semantic Relationship</h3>
+        <button id="btn-close-new-rel" class="btn btn-outline btn-sm" style="border: none; font-size: 18px;">✕</button>
+      </div>
+      <form id="form-new-relationship">
+        <div class="modal-body">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">From Table (Many Side)</label>
+              <select id="rel-from-table" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">From Column (Foreign Key)</label>
+              <select id="rel-from-col" class="form-select"></select>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">To Table (One Side)</label>
+              <select id="rel-to-table" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">To Column (Primary Key)</label>
+              <select id="rel-to-col" class="form-select"></select>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label">Cardinality</label>
+              <select id="rel-cardinality" class="form-select">
+                <option value="OneToMany" selected>One-to-Many (1:*)</option>
+                <option value="OneToOne">One-to-One (1:1)</option>
+                <option value="ManyToMany">Many-to-Many (*:*)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cross Filter Direction</label>
+              <select id="rel-cross-filter" class="form-select">
+                <option value="Single" selected>Single Direction</option>
+                <option value="Both">Both Directions</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Establish Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Application Scripts -->
+  <script src="/static/js/api.js?v=20261208"></script>
+  <script src="/static/js/store.js?v=20261208"></script>
+  <script src="/static/js/modules/dashboard.js?v=20261208"></script>
+  <script src="/static/js/modules/new_project.js?v=20261208"></script>
+  <script src="/static/js/modules/migration_projects.js?v=20261208"></script>
+  <script src="/static/js/modules/source_upload.js?v=20261208"></script>
+  <script src="/static/js/modules/report_analyzer.js?v=20261208"></script>
+  <script src="/static/js/modules/field_mapping.js?v=20261208"></script>
+  <script src="/static/js/modules/dax_studio.js?v=20261208"></script>
+  <script src="/static/js/modules/semantic_model.js?v=20261208"></script>
+  <script src="/static/js/modules/pq_studio.js?v=20261208"></script>
+  <script src="/static/js/modules/validation.js?v=20261208"></script>
+  <script src="/static/js/modules/assessment.js?v=20261208"></script>
+  <script src="/static/js/modules/pbip_generator.js?v=20261208"></script>
+  <script src="/static/js/modules/project_history.js?v=20261208"></script>
+  <script src="/static/js/modules/settings.js?v=20261208"></script>
+  <script src="/static/js/app.js?v=20261208"></script>
+
+</body>
+</html>

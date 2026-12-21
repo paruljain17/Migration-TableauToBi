@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<workbook original-version="2024.1" source-build="2024.1.0" source-platform="win" version="18.1" xmlns:user="http://www.tableausoftware.com/xml/user">
+  <document-format-change-manifest />
+  <preferences />
+  <datasources>
+    <datasource caption="Superstore Sales" inline="true" name="Superstore Sales" version="18.1">
+      <connection class="textscan" filename="superstore_sales.csv" />
+      <aliases enabled="yes" />
+      <column caption="Order ID" datatype="string" name="[Order ID]" role="dimension" type="nominal" />
+      <column caption="Order Date" datatype="date" name="[Order Date]" role="dimension" type="ordinal" />
+      <column caption="Customer Name" datatype="string" name="[Customer Name]" role="dimension" type="nominal" />
+      <column caption="Region" datatype="string" name="[Region]" role="dimension" type="nominal" />
+      <column caption="Category" datatype="string" name="[Category]" role="dimension" type="nominal" />
+      <column caption="Sub-Category" datatype="string" name="[Sub-Category]" role="dimension" type="nominal" />
+      <column caption="Sales" datatype="real" name="[Sales]" role="measure" type="quantitative" />
+      <column caption="Quantity" datatype="integer" name="[Quantity]" role="measure" type="quantitative" />
+      <column caption="Profit" datatype="real" name="[Profit]" role="measure" type="quantitative" />
+      <column caption="Total Sales" datatype="real" name="[Calculation_1]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([Sales])" />
+      </column>
+      <column caption="Total Profit" datatype="real" name="[Calculation_2]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([Profit])" />
+      </column>
+      <column caption="Profit Margin" datatype="real" name="[Calculation_3]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([Profit]) / SUM([Sales])" />
+      </column>
+      <column caption="Average Order Value" datatype="real" name="[Calculation_4]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="SUM([Sales]) / COUNTD([Order ID])" />
+      </column>
+      <column caption="Sales Performance" datatype="real" name="[Calculation_5]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="IF SUM([Sales]) > 1000 THEN 'High' ELSE 'Standard' END" />
+      </column>
+      <layout dim-ordering="alphabetic" measure-ordering="alphabetic" />
+    </datasource>
+  </datasources>
+  <worksheets>
+  <worksheet name="Sales by Region">
+    <table>
+      <view>
+        <datasources>
+          <datasource name="Superstore Sales" />
+        </datasources>
+        <aggregation value="true" />
+      </view>
+      <panes>
+        <pane>
+          <mark class="Bar" />
+        </pane>
+      </panes>
+    </table>
+  </worksheet>
+  <worksheet name="Monthly Sales Trend">
+    <table>
+      <view>
+        <datasources>
+          <datasource name="Superstore Sales" />
+        </datasources>
+        <aggregation value="true" />
+      </view>
+      <panes>
+        <pane>
+          <mark class="Bar" />
+        </pane>
+      </panes>
+    </table>
+  </worksheet>
+  <worksheet name="Category Performance">
+    <table>
+      <view>
+        <datasources>
+          <datasource name="Superstore Sales" />
+        </datasources>
+        <aggregation value="true" />
+      </view>
+      <panes>
+        <pane>
+          <mark class="Bar" />
+        </pane>
+      </panes>
+    </table>
+  </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name="Executive Sales Overview">
+      <zones>
+        <zone name="Sales by Region" type="worksheet" />
+      </zones>
+    </dashboard>
+  </dashboards>
+  <windows />
+  <thumbnails />
+</workbook>
